@@ -1,0 +1,324 @@
+!SESSION 2026-12-21 10:19:52.189 -----------------------------------------------
+eclipse.buildId=4.35.0.202504180233
+java.version=21.0.5
+java.vendor=Oracle Corporation
+BootLoader constants: OS=win32, ARCH=x86_64, WS=win32, NL=en_IN
+Framework arguments:  // import java.time.LocalDateTime; // import java.time.temporal.ChronoUnit; private void returnBookFlow() {         System.out.print(Enter Copy ID: );         int copyId = sc.nextInt();         sc.nextLine();         IssueRecord record = dao.findIssueRecordByCopyId(copyId);         if (record == null) {             System.out.println(No active issue record found for this copy ID.);             return;         }         // We mock return date logic to allow testing overdue         System.out.print(Enter actual return date (YYYY-MM-DD) or press Enter for today: );         String dateInput = sc.nextLine();         LocalDate returnDate = LocalDate.now();         if (!dateInput.isEmpty()) {             try {                 returnDate = LocalDate.parse(dateInput);             } catch (Exception e) {                 System.out.println(Invalid format. Using today's date.);             }         }         record.setReturnDate(returnDate);         long daysDelayed = ChronoUnit.DAYS.between(record.getReturnDueDate(), returnDate);         float fine = 0;         if (daysDelayed > 0) {             fine = daysDelayed * 5.0f; // Rs 5 per day late             record.setFineAmount(fine);             System.out.println(Compute delay:  + daysDelayed +  days. Fine = Rs  + fine);         } else {             System.out.println(Book returned on time. No fine.);         }         Copy copy = dao.findCopyById(copyId);         if (copy != null) {             copy.setStatus(Available);         }         System.out.println(Return marked successfully.);     } private void makePaymentFlow() {         System.out.print(Enter Member ID: );         int memberId = sc.nextInt();         sc.nextLine();         Member m = dao.findMemberById(memberId);         if (m == null) {             System.out.println(Member not found.);             return;         }         System.out.print(Enter payment amount: );         float amount = sc.nextFloat();         sc.nextLine();         Payment p = new Payment();         p.setId(dao.generatePaymentId());         p.setMemberId(m.getId());         p.setAmount(amount);         p.setTransactionTime(LocalDateTime.now());         p.setType(Membership);         LocalDate newDueDate = LocalDate.now().plusYears(1); // Adding 1 year membership for example         p.setNextPaymentDueDate(newDueDate);         dao.getPayments().add(p);         // Update member status         m.setPaidStatus(true);         m.setNextPaymentDueDate(newDueDate);         System.out.println(Payment processed successfully. Next due date updated to:  + newDueDate);     } private void reportsMenu() {         System.out.println(\n--- Reports ---);         System.out.println(1. Which books are currently issued?);         System.out.println(2. Which are overdue?);         System.out.println(3. Who paid membership?);         System.out.println(4. Total fines collected?);         System.out.print(Enter choice: );         int choice = sc.nextInt();         sc.nextLine();         switch (choice) {             case 1:                 System.out.println(Currently Issued Copies:);                 dao.getIssueRecords().stream()                     .filter(ir -> ir.getReturnDate() == null)                     .forEach(ir -> {                         Copy c = dao.findCopyById(ir.getCopyId());                         Book b = (c != null) ? dao.findBookById(c.getBookId()) : null;                         String title = (b != null) ? b.getTitle() : Unknown;                         System.out.println(RecordID:  + ir.getId() +  | CopyID:  + ir.getCopyId() +  | Book:  + title +  | Due:  + ir.getReturnDueDate());                     });                 break;             case 2:                 System.out.println(Overdue Copies:);                 dao.getIssueRecords().stream()                     .filter(ir -> ir.getReturnDate() == null && ir.getReturnDueDate().isBefore(LocalDate.now()))                     .forEach(ir -> {                         Copy c = dao.findCopyById(ir.getCopyId());                         Book b = (c != null) ? dao.findBookById(c.getBookId()) : null;                         String title = (b != null) ? b.getTitle() : Unknown;                         System.out.println(RecordID:  + ir.getId() +  | CopyID:  + ir.getCopyId() +  | Book:  + title +  | Due:  + ir.getReturnDueDate());                     });                 break;             case 3:                 System.out.println(Paid Members:);                 dao.getMembers().stream()                     .filter(Member::isPaidStatus)                     .forEach(System.out::println);                 break;             case 4:                 double totalFines = dao.getIssueRecords().stream()                     .filter(ir -> ir.getReturnDate() != null)                     .mapToDouble(IssueRecord::getFineAmount)                     .sum();                 System.out.println(Total Fines Collected: Rs  + totalFines);                 break;             default:                 System.out.println(Invalid report choice.);         }     }
+Command-line arguments:  -os win32 -ws win32 -arch x86_64 // import java.time.LocalDateTime; // import java.time.temporal.ChronoUnit; private void returnBookFlow() {         System.out.print(Enter Copy ID: );         int copyId = sc.nextInt();         sc.nextLine();         IssueRecord record = dao.findIssueRecordByCopyId(copyId);         if (record == null) {             System.out.println(No active issue record found for this copy ID.);             return;         }         // We mock return date logic to allow testing overdue         System.out.print(Enter actual return date (YYYY-MM-DD) or press Enter for today: );         String dateInput = sc.nextLine();         LocalDate returnDate = LocalDate.now();         if (!dateInput.isEmpty()) {             try {                 returnDate = LocalDate.parse(dateInput);             } catch (Exception e) {                 System.out.println(Invalid format. Using today's date.);             }         }         record.setReturnDate(returnDate);         long daysDelayed = ChronoUnit.DAYS.between(record.getReturnDueDate(), returnDate);         float fine = 0;         if (daysDelayed > 0) {             fine = daysDelayed * 5.0f; // Rs 5 per day late             record.setFineAmount(fine);             System.out.println(Compute delay:  + daysDelayed +  days. Fine = Rs  + fine);         } else {             System.out.println(Book returned on time. No fine.);         }         Copy copy = dao.findCopyById(copyId);         if (copy != null) {             copy.setStatus(Available);         }         System.out.println(Return marked successfully.);     } private void makePaymentFlow() {         System.out.print(Enter Member ID: );         int memberId = sc.nextInt();         sc.nextLine();         Member m = dao.findMemberById(memberId);         if (m == null) {             System.out.println(Member not found.);             return;         }         System.out.print(Enter payment amount: );         float amount = sc.nextFloat();         sc.nextLine();         Payment p = new Payment();         p.setId(dao.generatePaymentId());         p.setMemberId(m.getId());         p.setAmount(amount);         p.setTransactionTime(LocalDateTime.now());         p.setType(Membership);         LocalDate newDueDate = LocalDate.now().plusYears(1); // Adding 1 year membership for example         p.setNextPaymentDueDate(newDueDate);         dao.getPayments().add(p);         // Update member status         m.setPaidStatus(true);         m.setNextPaymentDueDate(newDueDate);         System.out.println(Payment processed successfully. Next due date updated to:  + newDueDate);     } private void reportsMenu() {         System.out.println(\n--- Reports ---);         System.out.println(1. Which books are currently issued?);         System.out.println(2. Which are overdue?);         System.out.println(3. Who paid membership?);         System.out.println(4. Total fines collected?);         System.out.print(Enter choice: );         int choice = sc.nextInt();         sc.nextLine();         switch (choice) {             case 1:                 System.out.println(Currently Issued Copies:);                 dao.getIssueRecords().stream()                     .filter(ir -> ir.getReturnDate() == null)                     .forEach(ir -> {                         Copy c = dao.findCopyById(ir.getCopyId());                         Book b = (c != null) ? dao.findBookById(c.getBookId()) : null;                         String title = (b != null) ? b.getTitle() : Unknown;                         System.out.println(RecordID:  + ir.getId() +  | CopyID:  + ir.getCopyId() +  | Book:  + title +  | Due:  + ir.getReturnDueDate());                     });                 break;             case 2:                 System.out.println(Overdue Copies:);                 dao.getIssueRecords().stream()                     .filter(ir -> ir.getReturnDate() == null && ir.getReturnDueDate().isBefore(LocalDate.now()))                     .forEach(ir -> {                         Copy c = dao.findCopyById(ir.getCopyId());                         Book b = (c != null) ? dao.findBookById(c.getBookId()) : null;                         String title = (b != null) ? b.getTitle() : Unknown;                         System.out.println(RecordID:  + ir.getId() +  | CopyID:  + ir.getCopyId() +  | Book:  + title +  | Due:  + ir.getReturnDueDate());                     });                 break;             case 3:                 System.out.println(Paid Members:);                 dao.getMembers().stream()                     .filter(Member::isPaidStatus)                     .forEach(System.out::println);                 break;             case 4:                 double totalFines = dao.getIssueRecords().stream()                     .filter(ir -> ir.getReturnDate() != null)                     .mapToDouble(IssueRecord::getFineAmount)                     .sum();                 System.out.println(Total Fines Collected: Rs  + totalFines);                 break;             default:                 System.out.println(Invalid report choice.);         }     }
+
+!ENTRY ch.qos.logback.classic 1 0 2026-12-21 10:19:54.847
+!MESSAGE Activated before the state location was initialized. Retry after the state location is initialized.
+
+!ENTRY org.eclipse.lemminx.uber-jar 4 0 2026-12-21 10:19:55.036
+!MESSAGE bundle org.eclipse.lemminx.uber-jar:0.29.0 (328) Component descriptor entry 'OSGI-INF/*.xml' not found
+
+!ENTRY ch.qos.logback.classic 1 0 2026-12-21 10:20:06.761
+!MESSAGE Logback config file: E:\bajajProjectTrainig\.metadata\.plugins\org.eclipse.m2e.logback\logback.2.7.0.20241001-1350.xml
+
+!ENTRY org.eclipse.ui 2 0 2026-12-21 10:20:07.612
+!MESSAGE Warnings while parsing the commands from the 'org.eclipse.ui.commands' and 'org.eclipse.ui.actionDefinitions' extension points.
+!SUBENTRY 1 org.eclipse.ui 2 0 2026-12-21 10:20:07.612
+!MESSAGE Commands should really have a category: plug-in='org.springframework.tooling.boot.ls', id='spring.initializr.addStarters', categoryId='org.eclipse.lsp4e.commandCategory'
+
+!ENTRY org.eclipse.ui 2 0 2026-12-21 10:20:08.341
+!MESSAGE Warnings while parsing the commands from the 'org.eclipse.ui.commands' and 'org.eclipse.ui.actionDefinitions' extension points.
+!SUBENTRY 1 org.eclipse.ui 2 0 2026-12-21 10:20:08.341
+!MESSAGE Commands should really have a category: plug-in='org.springframework.tooling.boot.ls', id='spring.initializr.addStarters', categoryId='org.eclipse.lsp4e.commandCategory'
+
+!ENTRY org.eclipse.egit.ui 2 0 2026-12-21 10:20:12.031
+!MESSAGE Warning: The environment variable HOME is not set. The following directory will be used to store the Git
+user global configuration and to define the default location to store repositories: 'C:\Users\VIJAY'. If this is
+not correct please set the HOME environment variable and restart Eclipse. Otherwise Git for Windows and
+EGit might behave differently since they see different configuration options.
+This warning can be switched off on the Team > Git > Confirmations and Warnings preference page.
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:20:12.118
+!MESSAGE [Info] Starting language server with binary lsp agent.
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:20:12.120
+!MESSAGE [Info] Found native binary in fragment bundle: com.microsoft.copilot.eclipse.core.agent.win32
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:20:12.274
+!MESSAGE [Info] Binary agent started successfully.
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:13.879
+!MESSAGE [Info]	[ripgrep] Using tmpFolder for ripgrep: C:\Users\VIJAY\.cache\pkg\72dc6f288b8f13e22da7572a55f576ac335b8402e617b8aaf91f8dbf72adf1a0
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:13.879
+!MESSAGE [Info]	[ripgrep] Set GITHUB_COPILOT_RIPGREP_PATH_OVERRIDE=C:\Users\VIJAY\.cache\pkg\72dc6f288b8f13e22da7572a55f576ac335b8402e617b8aaf91f8dbf72adf1a0\rg.exe
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:13.880
+!MESSAGE [Info]	[ripgrep] Resolved ripgrep path: C:\Users\VIJAY\.cache\pkg\72dc6f288b8f13e22da7572a55f576ac335b8402e617b8aaf91f8dbf72adf1a0\rg.exe
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:13.880
+!MESSAGE [Info]	[lsp] GitHub Copilot Language Server 1.580.5 initialized
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:14.000
+!MESSAGE [Info]	[certificates] Removed 10 expired certificates
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:14.002
+!MESSAGE [Info]	[UndiciFetcher] Root certificate set changed; resetting Undici dispatchers. { certificateCount: 168 }
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:14.002
+!MESSAGE [Info]	[default] Policy watcher started for GitHub Copilot Plugin
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:14.007
+!MESSAGE [Info]	[UndiciFetcher] HTTP settings changed; resetting Undici dispatchers. {
+  proxy: 'none',
+  noProxyCount: 0,
+  proxyStrictSSL: true,
+  hasProxyAuthorization: false,
+  hasProxyKerberosServicePrincipal: false
+}
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:14.007
+!MESSAGE [Info]	[network.proxy] Effective HTTP proxy configuration for the language server. {
+  scope: 'language-server-fetcher',
+  source: 'environment',
+  proxy: 'none',
+  noProxyCount: 0,
+  hasProxyAuthorization: false,
+  environmentVariablesNotUsedByFetcher: [],
+  note: 'The editor did not provide a proxy, so the language server fetcher took it from the environment.'
+}
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:14.008
+!MESSAGE [Info]	[UndiciFetcher] HTTP settings changed; resetting Undici dispatchers. {
+  proxy: 'none',
+  noProxyCount: 0,
+  proxyStrictSSL: true,
+  hasProxyAuthorization: false,
+  hasProxyKerberosServicePrincipal: false
+}
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:14.794
+!MESSAGE [Info]	[UndiciFetcher] Root certificate set changed; resetting Undici dispatchers. { certificateCount: 168 }
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:14.798
+!MESSAGE [Info]	[GithubAvailableEmbeddingTypes] Got embeddings. Primary: metis-1024-I16-Binary. Deprecated: 
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:15.547
+!MESSAGE [Info]	[AutoModelService] Auto model cache cleared due to token update
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:20:15.551
+!MESSAGE [Info]	[BackgroundAgent] GitHub identity changed, clearing cached sessions {
+  hadPrevious: false,
+  hasCurrent: true,
+  cachedSessionCount: 0,
+  remoteSessionCount: 0
+}
+
+!ENTRY org.springsource.ide.eclipse.commons.frameworks.core 4 0 2026-12-21 10:21:13.393
+!MESSAGE java.net.ConnectException: Connection timed out: connect
+!STACK 0
+java.lang.RuntimeException: java.net.ConnectException: Connection timed out: connect
+	at org.springsource.ide.eclipse.commons.livexp.util.ExceptionUtil.unchecked(ExceptionUtil.java:165)
+	at org.springframework.ide.eclipse.boot.wizard.github.GithubClient.get(GithubClient.java:177)
+	at org.springframework.ide.eclipse.boot.wizard.github.GithubClient.get(GithubClient.java:142)
+	at org.springframework.ide.eclipse.boot.wizard.content.GettingStartedContent$3.fetch(GettingStartedContent.java:182)
+	at org.springframework.ide.eclipse.boot.wizard.content.GettingStartedContent$3.fetch(GettingStartedContent.java:1)
+	at org.springframework.ide.eclipse.boot.wizard.content.TypedContentManager.fetch(TypedContentManager.java:45)
+	at org.springframework.ide.eclipse.boot.wizard.content.TypedContentManager.getAll(TypedContentManager.java:39)
+	at org.springframework.ide.eclipse.boot.wizard.content.ContentManager.get(ContentManager.java:89)
+	at org.springframework.ide.eclipse.boot.wizard.content.ContentManager.get(ContentManager.java:100)
+	at org.springframework.ide.eclipse.boot.wizard.content.ContentManager.prefetchAllContent(ContentManager.java:151)
+	at org.springframework.ide.eclipse.boot.wizard.content.ContentManager.prefetch(ContentManager.java:203)
+	at org.springframework.ide.eclipse.boot.wizard.content.GettingStartedContent.prefetch(GettingStartedContent.java:68)
+	at org.springframework.ide.eclipse.boot.wizard.content.ContentManager.lambda$0(ContentManager.java:186)
+	at org.springsource.ide.eclipse.commons.frameworks.core.util.JobUtil$4$1.run(JobUtil.java:132)
+	at org.eclipse.core.internal.jobs.Worker.run(Worker.java:63)
+Caused by: java.net.ConnectException: Connection timed out: connect
+	at java.base/sun.nio.ch.Net.connect0(Native Method)
+	at java.base/sun.nio.ch.Net.connect(Net.java:589)
+	at java.base/sun.nio.ch.Net.connect(Net.java:578)
+	at java.base/sun.nio.ch.NioSocketImpl.connect(NioSocketImpl.java:583)
+	at java.base/java.net.SocksSocketImpl.connect(SocksSocketImpl.java:327)
+	at java.base/java.net.Socket.connect(Socket.java:751)
+	at java.base/sun.security.ssl.SSLSocketImpl.connect(SSLSocketImpl.java:304)
+	at java.base/sun.security.ssl.BaseSSLSocketImpl.connect(BaseSSLSocketImpl.java:181)
+	at java.base/sun.net.NetworkClient.doConnect(NetworkClient.java:183)
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:531)
+	at java.base/sun.net.www.http.HttpClient.openServer(HttpClient.java:636)
+	at java.base/sun.net.www.protocol.https.HttpsClient.<init>(HttpsClient.java:264)
+	at java.base/sun.net.www.protocol.https.HttpsClient.New(HttpsClient.java:377)
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.getNewHttpClient(AbstractDelegateHttpsURLConnection.java:193)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect0(HttpURLConnection.java:1252)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.plainConnect(HttpURLConnection.java:1138)
+	at java.base/sun.net.www.protocol.https.AbstractDelegateHttpsURLConnection.connect(AbstractDelegateHttpsURLConnection.java:179)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream0(HttpURLConnection.java:1690)
+	at java.base/sun.net.www.protocol.http.HttpURLConnection.getInputStream(HttpURLConnection.java:1614)
+	at java.base/sun.net.www.protocol.https.HttpsURLConnectionImpl.getInputStream(HttpsURLConnectionImpl.java:223)
+	at org.springframework.ide.eclipse.boot.wizard.github.SimpleJsonRestClient$Response.readEntity(SimpleJsonRestClient.java:50)
+	at org.springframework.ide.eclipse.boot.wizard.github.GithubClient.get(GithubClient.java:161)
+	... 13 more
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:22:25.445
+!MESSAGE [Info] Document is null for editor: AdminExpenseServiceApplication.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:22:25.446
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/AdminExpenseServiceApplication.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:22:46.840
+!MESSAGE [Info] Document is null for editor: DataInitializer.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:22:46.841
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/config/DataInitializer.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:23:32.810
+!MESSAGE [Info] Document is null for editor: BudgetController.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:23:32.811
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/controller/BudgetController.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:23:33.791
+!MESSAGE [Info] Document is null for editor: AdminExpenseController.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:23:33.792
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/controller/AdminExpenseController.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:23:40.040
+!MESSAGE [Info] Document is null for editor: LedgerController.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:23:40.041
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/controller/LedgerController.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:23:51.300
+!MESSAGE [Info] Document is null for editor: VendorController.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:23:51.300
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/controller/VendorController.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:24:15.477
+!MESSAGE [Info] Document is null for editor: ApiResponse.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:24:15.478
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/dto/ApiResponse.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:24:34.479
+!MESSAGE [Info] Document is null for editor: BudgetRequestDTO.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:24:34.479
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/dto/BudgetRequestDTO.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:24:58.086
+!MESSAGE [Info] Document is null for editor: BudgetResponseDTO.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:24:58.086
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/dto/BudgetResponseDTO.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:25:23.895
+!MESSAGE [Info] Document is null for editor: CategoryInfoDTO.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:25:23.896
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/dto/CategoryInfoDTO.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:25:43.947
+!MESSAGE [Info] Document is null for editor: CategorySummaryDTO.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:25:43.949
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/dto/CategorySummaryDTO.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:26:32.542
+!MESSAGE [Info] Document is null for editor: AdminExpense.java
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:26:32.542
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/src/main/java/com/bajaj/office/admin/entity/AdminExpense.java
+
+!ENTRY org.eclipse.wildwebdeveloper.xml 2 0 2026-12-21 10:26:39.966
+!MESSAGE The given URI https://jakarta.ee/xml/ns/jakartaee/application-client_9.xsd from org.eclipse.jst.standard.schemas could not be resolved for local access
+
+!ENTRY org.eclipse.wildwebdeveloper.xml 2 0 2026-12-21 10:26:39.966
+!MESSAGE The given URI https://jakarta.ee/xml/ns/jakartaee/jobXML_2_0.xsd from org.eclipse.jst.standard.schemas could not be resolved for local access
+
+!ENTRY org.eclipse.wildwebdeveloper.xml 2 0 2026-12-21 10:26:39.966
+!MESSAGE The given URI https://jakarta.ee/xml/ns/jakartaee/beans_3_0.xsd from org.eclipse.jst.standard.schemas could not be resolved for local access
+
+!ENTRY org.eclipse.wildwebdeveloper.xml 2 0 2026-12-21 10:26:39.967
+!MESSAGE The given URI https://jakarta.ee/xml/ns/jaxb/bindingschema_3_0.xsd from org.eclipse.jst.standard.schemas could not be resolved for local access
+
+!ENTRY org.eclipse.wildwebdeveloper.xml 2 0 2026-12-21 10:26:39.971
+!MESSAGE The given URI https://jakarta.ee/xml/ns/validation/validation-configuration-3.0.xsd from org.eclipse.jst.standard.schemas could not be resolved for local access
+
+!ENTRY org.eclipse.wildwebdeveloper.xml 2 0 2026-12-21 10:26:39.972
+!MESSAGE The given URI http://xmlns.jcp.org/xml/ns/javaee/web-facesconfig_2_1.xsd from org.eclipse.jst.standard.schemas could not be resolved for local access
+
+!ENTRY org.eclipse.lsp4e 4 0 2026-12-21 10:26:40.131
+!MESSAGE Unexpected null value present!
+!STACK 0
+java.lang.IllegalStateException: Unexpected null value present!
+	at org.eclipse.lsp4e.internal.NullSafetyHelper.castNonNull(NullSafetyHelper.java:36)
+	at org.eclipse.lsp4e.operations.semanticTokens.SemanticTokensClient.requestFullSemanticTokens(SemanticTokensClient.java:45)
+	at org.eclipse.lsp4e.operations.semanticTokens.SemanticHighlightReconcilerStrategy.fullReconcile(SemanticHighlightReconcilerStrategy.java:239)
+	at org.eclipse.lsp4e.operations.semanticTokens.SemanticHighlightReconcilerStrategy.initialReconcile(SemanticHighlightReconcilerStrategy.java:258)
+	at org.eclipse.ui.internal.genericeditor.CompositeReconcilerStrategy.initialReconcile(CompositeReconcilerStrategy.java:48)
+	at org.eclipse.jface.text.reconciler.Reconciler.initialProcess(Reconciler.java:223)
+	at org.eclipse.jface.text.reconciler.AbstractReconciler$BackgroundThread.run(AbstractReconciler.java:177)
+
+!ENTRY org.eclipse.jface 2 0 2026-12-21 10:26:40.177
+!MESSAGE Keybinding conflicts occurred.  They may interfere with normal accelerator operation.
+!SUBENTRY 1 org.eclipse.jface 2 0 2026-12-21 10:26:40.177
+!MESSAGE A conflict occurred for CTRL+SHIFT+T:
+Binding(CTRL+SHIFT+T,
+	ParameterizedCommand(Command(org.eclipse.jdt.ui.navigate.open.type,Open Type,
+		Open a type in a Java editor,
+		Category(org.eclipse.ui.category.navigate,Navigate,null,true),
+		WorkbenchHandlerServiceHandler("org.eclipse.jdt.ui.navigate.open.type"),
+		,,true),null),
+	org.eclipse.ui.defaultAcceleratorConfiguration,
+	org.eclipse.ui.contexts.window,,,system)
+Binding(CTRL+SHIFT+T,
+	ParameterizedCommand(Command(org.eclipse.lsp4e.symbolInWorkspace,Go to Symbol in Workspace,
+		,
+		Category(org.eclipse.lsp4e.category,Language Servers,null,true),
+		WorkbenchHandlerServiceHandler("org.eclipse.lsp4e.symbolInWorkspace"),
+		,,true),null),
+	org.eclipse.ui.defaultAcceleratorConfiguration,
+	org.eclipse.ui.contexts.window,,,system)
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 10:27:00.198
+!MESSAGE [Info] Language ID not found for extension: xml
+
+!ENTRY org.eclipse.lsp4e 2 0 2026-12-21 10:27:01.476
+!MESSAGE [Warning]	[relatedFiles] unknown language xml
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:27:02.546
+!MESSAGE [Info]	[fetchCompletions] Request 7064f684-5f04-417d-afd7-debe6d9bf644 at <https://proxy.individual.githubcopilot.com/v1/engines/gpt-41-copilot/completions> finished with 200 status after 1054.9082000000053ms
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:27:02.948
+!MESSAGE [Info]	[fetchCompletions] Request 75b693d2-1dff-4ba9-b464-c7026533dcc8 at <https://proxy.individual.githubcopilot.com/v1/engines/gpt-41-copilot/completions> finished with 200 status after 389.94130000000587ms
+
+!ENTRY org.eclipse.lsp4e 1 0 2026-12-21 10:27:04.220
+!MESSAGE [Info]	[fetchCompletions] Request 25f495a7-523a-4839-92b2-1c9a664619ff at <https://proxy.individual.githubcopilot.com/v1/engines/gpt-41-copilot/completions> finished with 200 status after 341.64870000001974ms
+
+!ENTRY org.eclipse.m2e.logback.appender 4 0 2026-12-21 10:27:10.715
+!MESSAGE Could not download javadoc for org.webjars:swagger-ui:5.36.0
+!STACK 1
+org.eclipse.core.runtime.CoreException: Could not resolve artifact org.webjars:swagger-ui:jar:javadoc:5.36.0
+	at org.eclipse.m2e.core.internal.embedder.MavenImpl.lambda$7(MavenImpl.java:540)
+	at org.eclipse.m2e.core.internal.embedder.MavenExecutionContext.executeBare(MavenExecutionContext.java:458)
+	at org.eclipse.m2e.core.internal.embedder.MavenExecutionContext.execute(MavenExecutionContext.java:292)
+	at org.eclipse.m2e.core.internal.embedder.MavenExecutionContext.execute(MavenExecutionContext.java:278)
+	at org.eclipse.m2e.core.internal.embedder.MavenImpl.resolve(MavenImpl.java:509)
+	at org.eclipse.m2e.core.internal.embedder.MavenImpl.resolve(MavenImpl.java:494)
+	at org.eclipse.m2e.jdt.internal.DownloadSourcesJob.download(DownloadSourcesJob.java:308)
+	at org.eclipse.m2e.jdt.internal.DownloadSourcesJob.downloadAttachments(DownloadSourcesJob.java:294)
+	at org.eclipse.m2e.jdt.internal.DownloadSourcesJob.downloadMaven(DownloadSourcesJob.java:252)
+	at org.eclipse.m2e.jdt.internal.DownloadSourcesJob.downloadFilesAndPopulateToUpdate(DownloadSourcesJob.java:220)
+	at org.eclipse.m2e.jdt.internal.DownloadSourcesJob.lambda$0(DownloadSourcesJob.java:149)
+	at org.eclipse.m2e.core.internal.embedder.MavenExecutionContext.executeBare(MavenExecutionContext.java:458)
+	at org.eclipse.m2e.core.internal.embedder.MavenExecutionContext.execute(MavenExecutionContext.java:339)
+	at org.eclipse.m2e.core.internal.embedder.MavenExecutionContext.execute(MavenExecutionContext.java:278)
+	at org.eclipse.m2e.core.embedder.IMaven.execute(IMaven.java:300)
+	at org.eclipse.m2e.jdt.internal.DownloadSourcesJob.run(DownloadSourcesJob.java:149)
+	at org.eclipse.core.internal.jobs.Worker.run(Worker.java:63)
+Contains: Missing org.webjars:swagger-ui:jar:javadoc:5.36.0
+!SUBENTRY 1 org.eclipse.m2e.core 4 -1 2026-12-21 10:27:10.716
+!MESSAGE Could not resolve artifact org.webjars:swagger-ui:jar:javadoc:5.36.0
+!SUBENTRY 2 org.eclipse.m2e.core 4 0 2026-12-21 10:27:10.716
+!MESSAGE Missing org.webjars:swagger-ui:jar:javadoc:5.36.0
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 14:13:19.475
+!MESSAGE [Info] Document is null for editor: pom.xml
+
+!ENTRY com.microsoft.copilot.eclipse 1 0 2026-12-21 14:13:19.482
+!MESSAGE [Info] Completion handler is refreshed for the document: file:///E:/bajajProjectTrainig/admin-expense-service/pom.xml
