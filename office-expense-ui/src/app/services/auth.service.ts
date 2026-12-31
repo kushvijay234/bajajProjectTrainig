@@ -3,12 +3,6 @@ import { HttpClient } from '@angular/common/http';
 import { Router } from '@angular/router';
 import { Observable, tap } from 'rxjs';
 
-export interface RoleInfo {
-  id: number;
-  roleName: string;
-  description?: string;
-}
-
 export interface AuthUser {
   id: number;
   employeeCode: string;
@@ -20,15 +14,6 @@ export interface AuthUser {
 
 export interface LoginResponse extends AuthUser {
   token: string;
-}
-
-export interface RegisterRequest {
-  employeeCode: string;
-  fullName: string;
-  email: string;
-  password: string;
-  roleName: string;
-  department: string;
 }
 
 const TOKEN_KEY = 'office_auth_token';
@@ -62,14 +47,6 @@ export class AuthService {
         this.user.set(user);
       })
     );
-  }
-
-  register(payload: RegisterRequest): Observable<unknown> {
-    return this.http.post(`${this.baseUrl}/register`, payload);
-  }
-
-  getRoles(): Observable<RoleInfo[]> {
-    return this.http.get<RoleInfo[]>(`${this.baseUrl}/roles`);
   }
 
   logout(redirect = true): void {

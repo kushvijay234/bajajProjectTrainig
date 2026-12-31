@@ -9,7 +9,6 @@ export const authInterceptor: HttpInterceptorFn = (req, next) => {
 
   const isPublicAuthRequest =
     req.url.includes('/api/v1/auth/login') ||
-    req.url.includes('/api/v1/auth/register') ||
     req.url.includes('/api/v1/auth/roles');
 
   const authReq =

@@ -7,7 +7,6 @@ import com.bajaj.office.auth.repository.RoleRepository;
 import com.bajaj.office.auth.security.JwtUtil;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.tags.Tag;
-import org.springframework.http.HttpStatus;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
@@ -18,7 +17,7 @@ import java.util.Map;
 
 @RestController
 @RequestMapping("/api/v1/auth")
-@Tag(name = "Authentication & Roles", description = "Common login, registration, roles, and employee account management")
+@Tag(name = "Authentication & Roles", description = "Common login, roles, and employee account management")
 public class AuthController {
 
     private final EmployeeRepository employeeRepository;
@@ -77,40 +76,6 @@ public class AuthController {
         return response;
     }
 
-    @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    @Operation(summary = "Register a new employee with a role from the roles table")
-    public Employee register(@RequestBody Map<String, Object> request) {
-        String employeeCode = getRequired(request, "employeeCode");
-        String fullName = getRequired(request, "fullName");
-        String email = getRequired(request, "email").toLowerCase();
-        String password = getRequired(request, "password");
-        String roleName = getRequired(request, "roleName").toUpperCase();
-        String department = request.get("department") != null
-                ? String.valueOf(request.get("department")).toUpperCase()
-                : roleName;
-
-        if (employeeRepository.existsByEmail(email)) {
-            throw new IllegalArgumentException("Email already registered: " + email);
-        }
-        if (employeeRepository.existsByEmployeeCode(employeeCode)) {
-            throw new IllegalArgumentException("Employee code already exists: " + employeeCode);
-        }
-
-        Role role = roleRepository.findByRoleName(roleName)
-                .orElseThrow(() -> new IllegalArgumentException("Role not found: " + roleName));
-
-        Employee employee = new Employee();
-        employee.setEmployeeCode(employeeCode);
-        employee.setFullName(fullName);
-        employee.setEmail(email);
-        employee.setPassword(passwordEncoder.encode(password));
-        employee.setDepartment(department);
-        employee.setRole(role);
-        employee.setActive(true);
-        return employeeRepository.save(employee);
-    }
-
     @GetMapping("/me")
     @Operation(summary = "Get currently logged-in employee profile")
     public Employee me(Authentication authentication) {
@@ -138,13 +103,5 @@ public class AuthController {
                 .orElseThrow(() -> new RuntimeException("Employee not found with ID: " + id));
         employeeRepository.delete(emp);
         return "Employee deleted successfully";
-    }
-
-    private String getRequired(Map<String, Object> body, String key) {
-        Object val = body != null ? body.get(key) : null;
-        if (val == null || String.valueOf(val).isBlank()) {
-            throw new IllegalArgumentException(key + " is required");
-        }
-        return String.valueOf(val).trim();
     }
 }
