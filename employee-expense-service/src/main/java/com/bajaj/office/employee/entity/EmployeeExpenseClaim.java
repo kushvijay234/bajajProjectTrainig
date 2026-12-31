@@ -52,6 +52,22 @@ public class EmployeeExpenseClaim {
     private String managerRemarks;
 
     @Column(length = 100)
+    private String hrApprovedBy;
+
+    private LocalDateTime hrApprovedAt;
+
+    @Column(length = 250)
+    private String hrRemarks;
+
+    @Column(length = 100)
+    private String adminApprovedBy;
+
+    private LocalDateTime adminApprovedAt;
+
+    @Column(length = 250)
+    private String adminRemarks;
+
+    @Column(length = 100)
     private String financeVerifiedBy;
 
     private LocalDateTime financeVerifiedAt;
@@ -204,6 +220,54 @@ public class EmployeeExpenseClaim {
 
     public void setManagerRemarks(String managerRemarks) {
         this.managerRemarks = managerRemarks;
+    }
+
+    public String getHrApprovedBy() {
+        return hrApprovedBy;
+    }
+
+    public void setHrApprovedBy(String hrApprovedBy) {
+        this.hrApprovedBy = hrApprovedBy;
+    }
+
+    public LocalDateTime getHrApprovedAt() {
+        return hrApprovedAt;
+    }
+
+    public void setHrApprovedAt(LocalDateTime hrApprovedAt) {
+        this.hrApprovedAt = hrApprovedAt;
+    }
+
+    public String getHrRemarks() {
+        return hrRemarks;
+    }
+
+    public void setHrRemarks(String hrRemarks) {
+        this.hrRemarks = hrRemarks;
+    }
+
+    public String getAdminApprovedBy() {
+        return adminApprovedBy;
+    }
+
+    public void setAdminApprovedBy(String adminApprovedBy) {
+        this.adminApprovedBy = adminApprovedBy;
+    }
+
+    public LocalDateTime getAdminApprovedAt() {
+        return adminApprovedAt;
+    }
+
+    public void setAdminApprovedAt(LocalDateTime adminApprovedAt) {
+        this.adminApprovedAt = adminApprovedAt;
+    }
+
+    public String getAdminRemarks() {
+        return adminRemarks;
+    }
+
+    public void setAdminRemarks(String adminRemarks) {
+        this.adminRemarks = adminRemarks;
     }
 
     public String getFinanceVerifiedBy() {

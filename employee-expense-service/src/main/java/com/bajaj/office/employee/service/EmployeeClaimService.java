@@ -111,7 +111,71 @@ public class EmployeeClaimService {
         return EMPLOYEE_CATEGORIES;
     }
 
-    /** Step 2: Reporting Manager verifies the business purpose. */
+    /** Step 2a: HR reviews and approves/rejects an employee claim. */
+    @Transactional
+    public EmployeeExpenseClaim approveByHr(Long id, Map<String, Object> body) {
+        EmployeeExpenseClaim claim = getClaimById(id);
+        String status = claim.getStatus();
+        if (!"SUBMITTED".equals(status) && !"MANAGER_VERIFIED".equals(status) && !"ADMIN_APPROVED".equals(status)) {
+            throw new IllegalArgumentException(
+                    "HR approval requires status SUBMITTED, MANAGER_VERIFIED, or ADMIN_APPROVED. Current: " + status);
+        }
+        if (claim.getHrApprovedBy() != null && !claim.getHrApprovedBy().isBlank()) {
+            throw new IllegalArgumentException("This claim has already been approved by HR.");
+        }
+
+        String approvedBy = getRequiredString(body, "approvedBy");
+        boolean approved = parseBoolean(body.get("approved"), true);
+        String remarks = getOptionalString(body, "remarks");
+
+        claim.setHrApprovedBy(approvedBy);
+        claim.setHrApprovedAt(LocalDateTime.now());
+        claim.setHrRemarks(remarks);
+
+        if (approved) {
+            boolean adminAlreadyApproved = "ADMIN_APPROVED".equals(status)
+                    || (claim.getAdminApprovedBy() != null && !claim.getAdminApprovedBy().isBlank());
+            claim.setStatus(adminAlreadyApproved ? "HR_ADMIN_APPROVED" : "HR_APPROVED");
+        } else {
+            claim.setStatus("REJECTED");
+            claim.setRejectionReason(remarks != null && !remarks.isBlank() ? remarks : "Rejected by HR");
+        }
+        return claimRepository.save(claim);
+    }
+
+    /** Step 2b: Admin reviews and approves/rejects an employee claim. */
+    @Transactional
+    public EmployeeExpenseClaim approveByAdmin(Long id, Map<String, Object> body) {
+        EmployeeExpenseClaim claim = getClaimById(id);
+        String status = claim.getStatus();
+        if (!"SUBMITTED".equals(status) && !"MANAGER_VERIFIED".equals(status) && !"HR_APPROVED".equals(status)) {
+            throw new IllegalArgumentException(
+                    "Admin approval requires status SUBMITTED, MANAGER_VERIFIED, or HR_APPROVED. Current: " + status);
+        }
+        if (claim.getAdminApprovedBy() != null && !claim.getAdminApprovedBy().isBlank()) {
+            throw new IllegalArgumentException("This claim has already been approved by Admin.");
+        }
+
+        String approvedBy = getRequiredString(body, "approvedBy");
+        boolean approved = parseBoolean(body.get("approved"), true);
+        String remarks = getOptionalString(body, "remarks");
+
+        claim.setAdminApprovedBy(approvedBy);
+        claim.setAdminApprovedAt(LocalDateTime.now());
+        claim.setAdminRemarks(remarks);
+
+        if (approved) {
+            boolean hrAlreadyApproved = "HR_APPROVED".equals(status)
+                    || (claim.getHrApprovedBy() != null && !claim.getHrApprovedBy().isBlank());
+            claim.setStatus(hrAlreadyApproved ? "HR_ADMIN_APPROVED" : "ADMIN_APPROVED");
+        } else {
+            claim.setStatus("REJECTED");
+            claim.setRejectionReason(remarks != null && !remarks.isBlank() ? remarks : "Rejected by Admin");
+        }
+        return claimRepository.save(claim);
+    }
+
+    /** Step 2 (legacy): Reporting Manager verifies the business purpose. */
     @Transactional
     public EmployeeExpenseClaim verifyByManager(Long id, Map<String, Object> body) {
         EmployeeExpenseClaim claim = getClaimById(id);
@@ -163,13 +227,14 @@ public class EmployeeClaimService {
         return claimRepository.save(claim);
     }
 
-    /** Step 4: Authorized manager approves or rejects the claim. */
+    /** Step 3: Finance Head approves or rejects a claim after HR & Admin approval (or legacy FINANCE_VERIFIED). */
     @Transactional
     public EmployeeExpenseClaim approveClaim(Long id, Map<String, Object> body) {
         EmployeeExpenseClaim claim = getClaimById(id);
-        if (!"FINANCE_VERIFIED".equals(claim.getStatus())) {
-            throw new IllegalArgumentException("Approval requires status FINANCE_VERIFIED. Current: "
-                    + claim.getStatus());
+        if (!"HR_ADMIN_APPROVED".equals(claim.getStatus()) && !"FINANCE_VERIFIED".equals(claim.getStatus())) {
+            throw new IllegalArgumentException(
+                    "Finance Head approval requires both HR and Admin approval (HR_ADMIN_APPROVED). Current: "
+                            + claim.getStatus());
         }
 
         String approvedBy = getRequiredString(body, "approvedBy");
@@ -184,7 +249,7 @@ public class EmployeeClaimService {
             claim.setStatus("APPROVED");
         } else {
             claim.setStatus("REJECTED");
-            claim.setRejectionReason(remarks != null ? remarks : "Rejected during final approval");
+            claim.setRejectionReason(remarks != null && !remarks.isBlank() ? remarks : "Rejected by Finance Head");
         }
         return claimRepository.save(claim);
     }

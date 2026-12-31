@@ -1,0 +1,136 @@
+@if (showShell()) {
+  <div class="app-shell">
+    <aside class="sidebar" [class.collapsed]="!sidebarOpen()">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 10h6"/><path d="M9 14h6"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <div class="brand-title">Office Expense</div>
+          <div class="brand-sub">Module 3 &bull; Control</div>
+        </div>
+      </div>
+
+      <nav class="nav">
+        @if (isFinanceHead()) {
+          <div class="nav-section">Finance Head</div>
+          <a routerLink="/finance/dashboard" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Dashboard</span>
+          </a>
+          <a routerLink="/finance/bills" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+            <span>Bills &amp; Approvals</span>
+          </a>
+          <a routerLink="/finance/budgets" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="2"/><path d="M2 10h20"/></svg>
+            <span>Budgets</span>
+          </a>
+          <a routerLink="/finance/sync" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Sync &amp; Audit Logs</span>
+          </a>
+          <a routerLink="/finance/reports" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+            <span>Reports</span>
+          </a>
+        }
+
+        @if (canViewEmployee()) {
+          <div class="nav-section">{{ isEmployee() ? 'My Portal' : 'Employee Module' }}</div>
+          <a routerLink="/employee/claims" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <span>{{ isEmployee() ? 'My Claims' : 'Employee Claims' }}</span>
+          </a>
+          <a routerLink="/employee/reports" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            <span>{{ isEmployee() ? 'My Reports' : 'Employee Reports' }}</span>
+          </a>
+        }
+
+        @if (canViewHr()) {
+          <div class="nav-section">HR Module</div>
+          <a routerLink="/hr/expenses" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+            <span>Expenses</span>
+          </a>
+          @if (!isFinanceHead()) {
+            <a routerLink="/employee/claims" routerLinkActive="active">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Employee Claims</span>
+            </a>
+          }
+          <a routerLink="/hr/reports" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            <span>Reports</span>
+          </a>
+        }
+
+        @if (canViewAdmin()) {
+          <div class="nav-section">Admin Module</div>
+          <a routerLink="/admin/expenses" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M9 8h1"/><path d="M9 12h1"/><path d="M9 16h1"/><path d="M14 8h1"/><path d="M14 12h1"/><path d="M14 16h1"/><path d="M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/></svg>
+            <span>Expenses</span>
+          </a>
+          @if (!isFinanceHead()) {
+            <a routerLink="/employee/claims" routerLinkActive="active">
+              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+              <span>Employee Claims</span>
+            </a>
+          }
+          <a routerLink="/admin/budgets" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+            <span>Budgets</span>
+          </a>
+          <a routerLink="/admin/ledger" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+            <span>Ledger</span>
+          </a>
+          <a routerLink="/admin/reports" routerLinkActive="active">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+            <span>Reports</span>
+          </a>
+        }
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="service-dot-row"><span class="dot"></span><span>Secured &bull; Ports 8080&ndash;8084</span></div>
+      </div>
+    </aside>
+
+    <main class="content">
+      <header class="topbar">
+        <button type="button" class="icon-btn" (click)="toggleSidebar()" [title]="sidebarOpen() ? 'Collapse menu' : 'Expand menu'">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/>
+          </svg>
+        </button>
+        <div class="topbar-title">Office Expenditure Management System</div>
+        @if (auth.user(); as u) {
+          <div class="user-bar">
+            <div class="user-meta">
+              <span class="user-name">{{ u.fullName }}</span>
+              <span class="user-code">{{ u.employeeCode }}</span>
+            </div>
+            <div class="topbar-pill">{{ u.role }}</div>
+            <button type="button" class="btn btn-secondary btn-sm" (click)="logout()">Logout</button>
+          </div>
+        }
+      </header>
+
+      <div class="page-container">
+        @if (notify.notice(); as n) {
+          <div class="alert" [class.alert-success]="n.type === 'success'" [class.alert-error]="n.type === 'error'">
+            <span>{{ n.message }}</span>
+            <button type="button" class="alert-close" (click)="notify.clear()">&times;</button>
+          </div>
+        }
+        <router-outlet />
+      </div>
+    </main>
+  </div>
+} @else {
+  <router-outlet />
+}

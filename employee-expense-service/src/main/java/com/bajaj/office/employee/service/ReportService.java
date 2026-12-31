@@ -28,15 +28,26 @@ public class ReportService {
     }
 
     public Map<String, Object> getMonthlyReport(int year, int month) {
+        return getMonthlyReport(year, month, null);
+    }
+
+    public Map<String, Object> getMonthlyReport(int year, int month, String employeeId) {
         YearMonth ym = YearMonth.of(year, month);
-        List<EmployeeExpenseClaim> claims = claimRepository.findByExpenseDateBetween(
-                ym.atDay(1), ym.atEndOfMonth());
-        return buildSummaryReport(claims, year, month);
+        List<EmployeeExpenseClaim> claims = fetchClaims(ym.atDay(1), ym.atEndOfMonth(), employeeId);
+        Map<String, Object> report = buildSummaryReport(claims, year, month);
+        if (employeeId != null && !employeeId.isBlank()) {
+            report.put("employeeId", employeeId);
+        }
+        return report;
     }
 
     public Map<String, Object> getYearlyReport(int year) {
-        List<EmployeeExpenseClaim> claims = claimRepository.findByExpenseDateBetween(
-                LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
+        return getYearlyReport(year, null);
+    }
+
+    public Map<String, Object> getYearlyReport(int year, String employeeId) {
+        List<EmployeeExpenseClaim> claims = fetchClaims(
+                LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), employeeId);
 
         Map<Integer, BigDecimal> monthlyPaidTotals = new LinkedHashMap<>();
         for (int m = 1; m <= 12; m++) {
@@ -51,22 +62,36 @@ public class ReportService {
         }
 
         Map<String, Object> report = buildSummaryReport(claims, year, null);
+        if (employeeId != null && !employeeId.isBlank()) {
+            report.put("employeeId", employeeId);
+        }
         report.put("monthlyPaidTotals", monthlyPaidTotals);
         return report;
     }
 
     public List<Map<String, Object>> getCategorySummary(int year) {
-        List<EmployeeExpenseClaim> claims = claimRepository.findByExpenseDateBetween(
-                LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
+        return getCategorySummary(year, null);
+    }
+
+    public List<Map<String, Object>> getCategorySummary(int year, String employeeId) {
+        List<EmployeeExpenseClaim> claims = fetchClaims(
+                LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), employeeId);
         return buildCategorySummary(claims);
     }
 
     public Map<String, Object> getEmployeeReport(String employeeId, int year) {
-        List<EmployeeExpenseClaim> claims = claimRepository.findByEmployeeIdAndExpenseDateBetween(
-                employeeId, LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31));
+        List<EmployeeExpenseClaim> claims = fetchClaims(
+                LocalDate.of(year, 1, 1), LocalDate.of(year, 12, 31), employeeId);
         Map<String, Object> report = buildSummaryReport(claims, year, null);
         report.put("employeeId", employeeId);
         return report;
+    }
+
+    private List<EmployeeExpenseClaim> fetchClaims(LocalDate start, LocalDate end, String employeeId) {
+        if (employeeId != null && !employeeId.isBlank()) {
+            return claimRepository.findByEmployeeIdAndExpenseDateBetween(employeeId, start, end);
+        }
+        return claimRepository.findByExpenseDateBetween(start, end);
     }
 
     private Map<String, Object> buildSummaryReport(List<EmployeeExpenseClaim> claims, int year, Integer month) {

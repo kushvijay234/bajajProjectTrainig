@@ -39,6 +39,12 @@ CREATE TABLE IF NOT EXISTS employee_expense_claims (
     manager_verified_by VARCHAR(100)   NULL,
     manager_verified_at DATETIME(6)    NULL,
     manager_remarks     VARCHAR(250)   NULL,
+    hr_approved_by      VARCHAR(100)   NULL,
+    hr_approved_at      DATETIME(6)    NULL,
+    hr_remarks          VARCHAR(250)   NULL,
+    admin_approved_by   VARCHAR(100)   NULL,
+    admin_approved_at   DATETIME(6)    NULL,
+    admin_remarks       VARCHAR(250)   NULL,
     finance_verified_by VARCHAR(100)   NULL,
     finance_verified_at DATETIME(6)    NULL,
     finance_remarks     VARCHAR(250)   NULL,
@@ -65,6 +71,9 @@ CREATE TABLE IF NOT EXISTS employee_expense_claims (
     CONSTRAINT chk_claim_status CHECK (
         status IN (
             'SUBMITTED',
+            'HR_APPROVED',
+            'ADMIN_APPROVED',
+            'HR_ADMIN_APPROVED',
             'MANAGER_VERIFIED',
             'FINANCE_VERIFIED',
             'APPROVED',

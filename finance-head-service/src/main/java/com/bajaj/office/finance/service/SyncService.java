@@ -15,11 +15,10 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Fetches expenses from all 3 department microservices:
+ * Fetches expenses from all 3 department microservices (forwarding the JWT header):
  * - employee-expense-service (port 8081)
  * - hr-expense-service       (port 8082)
  * - admin-expense-service    (port 8083)
- * and imports new ones into finance_bills for Finance Head approval and reporting.
  */
 @Service
 public class SyncService {
@@ -43,9 +42,9 @@ public class SyncService {
         this.restClient = RestClient.create();
     }
 
-    public Map<String, Object> syncAdminExpenses() {
+    public Map<String, Object> syncAdminExpenses(String authHeader) {
         String url = adminServiceUrl + "/api/v1/admin/expenses";
-        List<Map<String, Object>> expenses = fetchList(url, "Admin Expense Service");
+        List<Map<String, Object>> expenses = fetchList(url, "Admin Expense Service", authHeader);
 
         int imported = 0;
         int skipped = 0;
@@ -79,15 +78,26 @@ public class SyncService {
         return buildResult("ADMIN", expenses.size(), imported, skipped, importedCodes);
     }
 
-    public Map<String, Object> syncEmployeeClaims() {
+    public Map<String, Object> syncEmployeeClaims(String authHeader) {
         String url = employeeServiceUrl + "/api/v1/employee/claims";
-        List<Map<String, Object>> claims = fetchList(url, "Employee Expense Service");
+        List<Map<String, Object>> claims = fetchList(url, "Employee Expense Service", authHeader);
 
         int imported = 0;
         int skipped = 0;
+        int skippedPending = 0;
         List<String> importedCodes = new ArrayList<>();
 
         for (Map<String, Object> ext : claims) {
+            String status = ext.get("status") != null ? String.valueOf(ext.get("status")).toUpperCase() : "";
+            boolean readyForFinance = "HR_ADMIN_APPROVED".equals(status)
+                    || "FINANCE_VERIFIED".equals(status)
+                    || "APPROVED".equals(status)
+                    || "PAID".equals(status);
+            if (!readyForFinance) {
+                skippedPending++;
+                continue;
+            }
+
             String claimCode = ext.get("claimCode") != null ? String.valueOf(ext.get("claimCode")) : null;
             if (claimCode != null
                     && billRepository.existsBySourceDepartmentAndSourceReferenceCode("EMPLOYEE", claimCode)) {
@@ -112,12 +122,14 @@ public class SyncService {
             importedCodes.add(created.getBillCode());
         }
 
-        return buildResult("EMPLOYEE", claims.size(), imported, skipped, importedCodes);
+        Map<String, Object> result = buildResult("EMPLOYEE", claims.size(), imported, skipped, importedCodes);
+        result.put("skippedAwaitingHrAdminCount", skippedPending);
+        return result;
     }
 
-    public Map<String, Object> syncHrExpenses() {
+    public Map<String, Object> syncHrExpenses(String authHeader) {
         String url = hrServiceUrl + "/api/v1/hr/expenses";
-        List<Map<String, Object>> expenses = fetchList(url, "HR Expense Service");
+        List<Map<String, Object>> expenses = fetchList(url, "HR Expense Service", authHeader);
 
         int imported = 0;
         int skipped = 0;
@@ -151,10 +163,13 @@ public class SyncService {
         return buildResult("HR", expenses.size(), imported, skipped, importedCodes);
     }
 
-    private List<Map<String, Object>> fetchList(String url, String serviceName) {
+    private List<Map<String, Object>> fetchList(String url, String serviceName, String authHeader) {
         try {
-            List<Map<String, Object>> fetched = restClient.get()
-                    .uri(url)
+            var requestSpec = restClient.get().uri(url);
+            if (authHeader != null && !authHeader.isBlank()) {
+                requestSpec = requestSpec.header("Authorization", authHeader);
+            }
+            List<Map<String, Object>> fetched = requestSpec
                     .retrieve()
                     .body(new ParameterizedTypeReference<>() {});
             return (fetched != null) ? fetched : List.of();
@@ -164,25 +179,17 @@ public class SyncService {
     }
 
     private String mapEmployeeCategory(String rawCategory) {
-        if (rawCategory == null) {
-            return "EMPLOYEE_EXPENSES";
-        }
+        if (rawCategory == null) return "EMPLOYEE_EXPENSES";
         String upper = rawCategory.toUpperCase();
-        if ("OFFICIAL_TRAVEL".equals(upper) || "LOCAL_CONVEYANCE".equals(upper)) {
-            return "TRAVEL";
-        }
-        return "EMPLOYEE_EXPENSES";
+        return ("OFFICIAL_TRAVEL".equals(upper) || "LOCAL_CONVEYANCE".equals(upper))
+                ? "TRAVEL" : "EMPLOYEE_EXPENSES";
     }
 
     private String mapHrCategory(String rawCategory) {
-        if (rawCategory == null) {
-            return "EMPLOYEE_WELFARE";
-        }
+        if (rawCategory == null) return "EMPLOYEE_WELFARE";
         String upper = rawCategory.toUpperCase();
-        if ("EMPLOYEE_ENGAGEMENT".equals(upper) || "RECOGNITION_REWARDS".equals(upper)) {
-            return "EMPLOYEE_WELFARE";
-        }
-        return upper;
+        return ("EMPLOYEE_ENGAGEMENT".equals(upper) || "RECOGNITION_REWARDS".equals(upper))
+                ? "EMPLOYEE_WELFARE" : upper;
     }
 
     private Map<String, Object> buildResult(String department, int fetched, int imported, int skipped, List<String> codes) {

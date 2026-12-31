@@ -40,23 +40,30 @@ class EmployeeExpenseWorkflowTest {
         EmployeeExpenseClaim submitted = claimService.submitClaim(req);
         assertEquals("SUBMITTED", submitted.getStatus());
 
-        // Step 2: Reporting Manager verification
-        EmployeeExpenseClaim mgrVerified = claimService.verifyByManager(submitted.getId(), Map.of(
-                "verifiedBy", "Vikram Joshi",
-                "verified", true,
-                "remarks", "Trip confirmed"
+        // Step 2a: HR approval
+        EmployeeExpenseClaim hrApproved = claimService.approveByHr(submitted.getId(), Map.of(
+                "approvedBy", "Anjali Mehta",
+                "approved", true,
+                "remarks", "HR policy verified"
         ));
-        assertEquals("MANAGER_VERIFIED", mgrVerified.getStatus());
+        assertEquals("HR_APPROVED", hrApproved.getStatus());
 
-        // Step 3: Finance verification
-        EmployeeExpenseClaim finVerified = claimService.verifyByFinance(submitted.getId(), Map.of(
-                "verifiedBy", "Meera Iyer",
-                "verified", true,
-                "remarks", "Within travel policy"
+        // Finance Head cannot approve before Admin approves
+        assertThrows(IllegalArgumentException.class, () -> claimService.approveClaim(submitted.getId(), Map.of(
+                "approvedBy", "Sandeep Kulkarni",
+                "approved", true,
+                "remarks", "Too early"
+        )));
+
+        // Step 2b: Admin approval
+        EmployeeExpenseClaim hrAdminApproved = claimService.approveByAdmin(submitted.getId(), Map.of(
+                "approvedBy", "Priya Sharma",
+                "approved", true,
+                "remarks", "Admin verified"
         ));
-        assertEquals("FINANCE_VERIFIED", finVerified.getStatus());
+        assertEquals("HR_ADMIN_APPROVED", hrAdminApproved.getStatus());
 
-        // Step 4: Final approval
+        // Step 3: Finance Head final approval
         EmployeeExpenseClaim approved = claimService.approveClaim(submitted.getId(), Map.of(
                 "approvedBy", "Sandeep Kulkarni",
                 "approved", true,
@@ -64,12 +71,12 @@ class EmployeeExpenseWorkflowTest {
         ));
         assertEquals("APPROVED", approved.getStatus());
 
-        // Step 5: Payment processing
+        // Step 4: Finance Head payment processing
         ClaimPayment payment = new ClaimPayment();
         payment.setPaymentMode("BANK");
         payment.setPaymentReference("NEFT-EMP-TEST-01");
         payment.setPaymentDate(LocalDate.of(2026, 12, 18));
-        payment.setPaidBy("Meera Iyer");
+        payment.setPaidBy("Sandeep Kulkarni");
         EmployeeExpenseClaim paid = claimService.payClaim(submitted.getId(), payment);
         assertEquals("PAID", paid.getStatus());
 
